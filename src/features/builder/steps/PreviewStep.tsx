@@ -1,5 +1,5 @@
 import { FilePdf, X } from '@phosphor-icons/react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Overlay } from '@/features/builder/controls'
 import { Button } from '@/features/builder/ui'
 import { downloadCvPdf, renderCvPdfBlob } from '@/features/pdf/download'
@@ -26,14 +26,23 @@ export function PreviewStep() {
   const [busy, setBusy] = useState<'download' | 'preview' | null>(null)
   const [pdfUrl, setPdfUrl] = useState<string | null>(null)
 
+  const handleOverflow = useCallback((info: OverflowInfo) => {
+    setOverflow((prev) => {
+      if (prev && prev.over === info.over && prev.pages === info.pages && Math.abs(prev.fitScale - info.fitScale) < 0.008) {
+        return prev
+      }
+      return info
+    })
+  }, [])
+
   useEffect(() => {
     const el = boxRef.current
     if (!el) return
     const measure = () => {
       const w = el.clientWidth
       const h = el.clientHeight
-      const next = Math.min(w / (A4_WIDTH_MM * MM_TO_PX), h / (A4_HEIGHT_MM * MM_TO_PX))
-      setScale(Math.max(0.2, next))
+      const next = Math.max(0.2, Math.min(w / (A4_WIDTH_MM * MM_TO_PX), h / (A4_HEIGHT_MM * MM_TO_PX)))
+      setScale((prev) => (Math.abs(prev - next) < 0.002 ? prev : next))
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -55,7 +64,9 @@ export function PreviewStep() {
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col gap-3">
       <div className="flex shrink-0 min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="min-w-0 text-[12px] text-muted">{overflow?.over ? t.review.overflow : t.review.overflowOk}</p>
+        <p className="min-h-[2.5em] min-w-0 text-[12px] leading-snug text-muted sm:min-h-0">
+          {overflow?.over ? t.review.overflow : t.review.overflowOk}
+        </p>
         <div className="flex min-w-0 flex-wrap justify-end gap-1">
           <Button
             disabled={busy !== null}
@@ -113,7 +124,7 @@ export function PreviewStep() {
           locale={locale}
           t={t}
           scale={scale}
-          onOverflow={setOverflow}
+          onOverflow={handleOverflow}
         />
       </div>
       <input

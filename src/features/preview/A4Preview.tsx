@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Messages } from '@/i18n'
 import { resolvePreviewDocument } from '@/lib/placeholder'
 import { CvView } from '@/themes/CvView'
@@ -21,35 +21,55 @@ type Props = {
 }
 
 const MM_TO_PX = 96 / 25.4
+const SCALE_EPS = 0.008
+const OVER_SLACK_PX = 8
+
+function sameOverflow(a: OverflowInfo | null, b: OverflowInfo) {
+  return !!a && a.pages === b.pages && a.over === b.over && Math.abs(a.fitScale - b.fitScale) < SCALE_EPS
+}
 
 export function A4Preview({ doc, photo, locale, t, scale = 1, onOverflow }: Props) {
   const measureRef = useRef<HTMLDivElement>(null)
-  const viewDoc = resolvePreviewDocument(doc, photo)
+  const onOverflowRef = useRef(onOverflow)
+  const lastInfo = useRef<OverflowInfo | null>(null)
+  const viewDoc = useMemo(() => resolvePreviewDocument(doc, photo), [doc, photo])
   const tokens = THEME_TOKENS[doc.theme]
   const pageWidthPx = A4_WIDTH_MM * MM_TO_PX
   const pageHeightPx = A4_HEIGHT_MM * MM_TO_PX
   const [fitScale, setFitScale] = useState(1)
 
+  onOverflowRef.current = onOverflow
+
   useEffect(() => {
     const el = measureRef.current
     if (!el) return
 
+    const publish = (info: OverflowInfo) => {
+      if (sameOverflow(lastInfo.current, info)) return
+      lastInfo.current = info
+      setFitScale((prev) => (Math.abs(prev - info.fitScale) < SCALE_EPS ? prev : info.fitScale))
+      onOverflowRef.current?.(info)
+    }
+
     const measure = () => {
-      const height = Math.max(el.scrollHeight, el.getBoundingClientRect().height)
-      const next = height > 0 ? Math.min(1, pageHeightPx / height) : 1
-      setFitScale((prev) => (Math.abs(prev - next) < 0.004 ? prev : next))
-      onOverflow?.({
+      // Layout size only — never getBoundingClientRect (that includes ancestor scales).
+      const height = el.scrollHeight
+      const over = height > pageHeightPx + OVER_SLACK_PX
+      publish({
         pages: 1,
-        over: next < 0.98,
-        fitScale: next,
+        over,
+        fitScale: over ? Math.min(1, pageHeightPx / height) : 1,
       })
     }
 
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
+    void document.fonts.ready.then(() => {
+      if (measureRef.current) measure()
+    })
     return () => ro.disconnect()
-  }, [viewDoc, photo, locale, pageHeightPx, onOverflow])
+  }, [viewDoc, photo, locale, pageHeightPx])
 
   return (
     <div
@@ -89,7 +109,7 @@ export function A4Preview({ doc, photo, locale, t, scale = 1, onOverflow }: Prop
               ref={measureRef}
               style={{
                 width: pageWidthPx,
-                height: pageHeightPx,
+                minHeight: pageHeightPx,
                 padding: tokens.pagePad,
                 boxSizing: 'border-box',
               }}

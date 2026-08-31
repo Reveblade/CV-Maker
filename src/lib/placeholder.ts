@@ -1,4 +1,3 @@
-import { uid } from '@/lib/ids'
 import { filled } from '@/themes/model'
 import type { CvDocument, Locale } from '@/types/cv'
 
@@ -117,7 +116,7 @@ export function createPlaceholderDocument(source: CvDocument): CvDocument {
     summary: on.summary ? seed.summary : '',
     experience: on.experience ? [
       {
-        id: uid(),
+        id: 'ph-exp-1',
         title: seed.experience.title,
         employer: seed.experience.employer,
         city: seed.experience.city,
@@ -131,7 +130,7 @@ export function createPlaceholderDocument(source: CvDocument): CvDocument {
         ],
       },
       {
-        id: uid(),
+        id: 'ph-exp-2',
         title: 'Ürün Yöneticisi Yardımcısı',
         employer: 'Sable',
         city: 'Berlin',
@@ -145,7 +144,7 @@ export function createPlaceholderDocument(source: CvDocument): CvDocument {
         ],
       },
       {
-        id: uid(),
+        id: 'ph-exp-3',
         title: 'Ürün Analisti',
         employer: 'Kıyı',
         city: 'İstanbul',
@@ -162,7 +161,7 @@ export function createPlaceholderDocument(source: CvDocument): CvDocument {
     education: on.education
       ? [
           {
-            id: uid(),
+            id: 'ph-edu-1',
             school: seed.education.school,
             degree: seed.education.degree,
             field: seed.education.field,
@@ -172,7 +171,7 @@ export function createPlaceholderDocument(source: CvDocument): CvDocument {
             extras: '',
           },
           {
-            id: uid(),
+            id: 'ph-edu-2',
             school: 'İTÜ',
             degree: 'Yan dal',
             field: 'Endüstri Mühendisliği',
@@ -188,20 +187,20 @@ export function createPlaceholderDocument(source: CvDocument): CvDocument {
       : [],
     certifications: on.certifications
       ? [
-          { id: uid(), name: 'PMC Sertifikası', issuer: 'Pragmatic', year: '2023' },
-          { id: uid(), name: 'Ürün analitiği', issuer: 'Reforge', year: '2022' },
+          { id: 'ph-cert-1', name: 'PMC Sertifikası', issuer: 'Pragmatic', year: '2023' },
+          { id: 'ph-cert-2', name: 'Ürün analitiği', issuer: 'Reforge', year: '2022' },
         ]
       : [],
     projects: on.projects
       ? [
           {
-            id: uid(),
+            id: 'ph-proj-1',
             name: 'Operasyon notu',
             description: 'Üç ekibin kullandığı keşif şablonu.',
             link: '',
           },
           {
-            id: uid(),
+            id: 'ph-proj-2',
             name: 'Onboarding listesi',
             description: 'İlk gün görevlerini tek sayfada toplayan iç araç.',
             link: '',
@@ -210,16 +209,16 @@ export function createPlaceholderDocument(source: CvDocument): CvDocument {
       : [],
     languages: on.languages
       ? [
-          { id: uid(), name: 'Türkçe', level: 'Ana dil' },
-          { id: uid(), name: 'İngilizce', level: 'İleri' },
-          { id: uid(), name: 'Almanca', level: 'B1' },
-          { id: uid(), name: 'Fransızca', level: 'A2' },
+          { id: 'ph-lang-1', name: 'Türkçe', level: 'Ana dil' },
+          { id: 'ph-lang-2', name: 'İngilizce', level: 'İleri' },
+          { id: 'ph-lang-3', name: 'Almanca', level: 'B1' },
+          { id: 'ph-lang-4', name: 'Fransızca', level: 'A2' },
         ]
       : [],
     publications: on.publications
       ? [
-          { id: uid(), title: 'Metrik toplantıya dönüştüğünde', venue: 'İç inceleme', year: '2024', link: '' },
-          { id: uid(), title: 'Keşif notlarını paylaşmak', venue: 'Ekip günlüğü', year: '2023', link: '' },
+          { id: 'ph-pub-1', title: 'Metrik toplantıya dönüştüğünde', venue: 'İç inceleme', year: '2024', link: '' },
+          { id: 'ph-pub-2', title: 'Keşif notlarını paylaşmak', venue: 'Ekip günlüğü', year: '2023', link: '' },
         ]
       : [],
     localDetails: on.localDetails

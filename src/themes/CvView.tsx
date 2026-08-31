@@ -25,14 +25,22 @@ function NameBlock({
   align?: 'left' | 'center'
 }) {
   return (
-    <div style={{ textAlign: align }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: align === 'center' ? 'center' : 'flex-start',
+        gap: 6,
+        textAlign: align,
+      }}
+    >
       <div
         style={{
           fontFamily: tokens.nameFamily,
           fontSize: tokens.nameSize,
-          lineHeight: 1.1,
+          lineHeight: 1.25,
           color: tokens.ink,
-          fontWeight: 650,
+          fontWeight: 700,
         }}
       >
         {doc.identity.name.trim() || t.preview.namePlaceholder}
@@ -42,8 +50,8 @@ function NameBlock({
           style={{
             fontFamily: tokens.bodyFamily,
             fontSize: tokens.bodySize + 1,
+            lineHeight: 1.35,
             color: tokens.accent,
-            marginTop: 4,
             fontWeight: 600,
           }}
         >
